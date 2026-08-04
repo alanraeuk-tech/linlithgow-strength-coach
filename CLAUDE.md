@@ -4,49 +4,76 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static single-page website for **Linlithgow Strength Coach — Jason Haggart**. No framework, no build step, no dependencies. Open `index.html` directly in a browser to preview.
+A static single-page website for **Linlithgow Strength Coach, Jason Hagart**. No framework, no build step, no dependencies. Open `index.html` directly in a browser to preview.
+
+Note the spelling: **Hagart**, one `g`, one `t`. It is spelled this way on both social profiles (the Instagram handle is `@jasonhagart`).
 
 ## File structure
 
 | File | Purpose |
 |---|---|
-| `index.html` | Entire site — all sections in one file |
-| `styles.css` | All styles — CSS variables, layout, responsive |
-| `images/logo.jpg` | Hero logo (uses `mix-blend-mode: screen` to dissolve dark background) |
-| `images/jason.jpg` | About section portrait |
+| `index.html` | Entire site, all sections plus the inline JS at the bottom |
+| `styles.css` | All styles: tokens, layout, responsive |
+| `images/logo.jpg` | Full logo artwork. Not used on the page; kept as the source for the crop below and as a social/share image |
+| `images/logo-mark.png` | Hero emblem: text-free crop of `logo.jpg`, feathered to transparency |
+| `images/jason.jpg` | Coach section portrait |
 
 ## Design system
 
-Defined in `:root` in `styles.css`:
-- `--bg` `#0d0d0d` / `--grey` `#1a1a1a` / `--grey-mid` `#2a2a2a` — dark backgrounds
-- `--red` `#C0392B` / `--red-dark` `#922b21` — accent colour
-- `--cream` `#F0EAD6` — primary text
-- `--border` `#333` — borders and dividers
-- Fonts: **Metal Mania** (hero title only), **Oswald** (headings/nav), **Roboto** (body) — loaded from Google Fonts
+Tokens live in `:root` in `styles.css`:
+- Backgrounds: `--ink` `#08080a` (darkest) / `--bg` `#0d0d0d` / `--panel` `#141416` / `--panel-2` `#1b1b1f` / `--grey-mid` `#2a2a2e`
+- Accent: `--red` `#C0392B` / `--red-hot` `#e2452f` (hover, icons, numerals) / `--red-dark` `#7d1f16`
+- Text: `--cream` `#F0EAD6` primary, `--muted` `#918a7e` secondary
+- `--border` `#2b2b30`
+- `--bevel` is the shared parallelogram `clip-path` used on buttons and chips
+- Fonts: **Metal Mania** (hero title, nav mark, footer mark, quote glyph), **Oswald** (headings, nav, UI labels), **Roboto** (body). Loaded from Google Fonts via `@import`.
 
-Sections alternate between `var(--bg)` and `var(--grey)` backgrounds: `#hero` (radial gradient), `#about` grey, `#services` bg, `#gallery` grey, `#contact` grey. Dividers between sections use `.divider` with a `⚡` icon and red horizontal rules.
+Sections alternate `var(--bg)` and `var(--ink)`. There are no `.divider` elements any more: sections are separated by a hairline gradient rule drawn with `section + section::before`.
+
+A full-page film grain overlay is drawn by `body::after` (inline SVG `feTurbulence` data URI, `z-index: 9999`, `pointer-events: none`).
 
 ## Page sections (in order)
 
-`#hero` → `#about` → `#services` → `#gallery` → `#contact`
+`#hero` → `.marquee` → `#services` → `#videos` → `#coach` → `#results` → `#contact` → `footer`
 
-Nav links use `onclick="closeMenu()"` for the mobile hamburger. Three inline JS functions at the bottom of `index.html`: `toggleMenu()`, `closeMenu()`, and a `document` click listener that closes the menu on outside click.
+Section headings use an `.eyebrow` label (`01 / What I Coach`) above the `.section-title`.
 
-## Dead CSS (don't rely on these)
+## Video showcase (`#videos`)
 
-These selectors exist in `styles.css` but have no matching HTML elements:
-- `#instagram` — CSS targets this ID but the section uses `id="gallery"`
-- `.nav-brand` — defined but no element uses this class
-- `.instagram-embed-placeholder` — placeholder styling for a removed dev state
+Six Instagram reels are shown as **click-to-load facades**, not live embeds. Each tile is
+`<div class="reel reveal" data-code="…" data-date="…">` and the inline JS builds a dark play-button
+card inside it. Only when the visitor clicks does it inject
+`<iframe src="https://www.instagram.com/reel/{code}/embed/">`.
 
-## Pending: Instagram feed (Gallery section)
+This is deliberate: it keeps the page fast, avoids six third-party iframes on load, and keeps the
+dark theme intact until the visitor asks for a video (Instagram's embed chrome is light).
 
-The `#gallery` section currently shows a fallback Instagram follow button. To activate the live feed:
-1. Set up a widget at [behold.so](https://behold.so) connected to `@linlithgowstrengthcoach`
-2. Paste the Behold `<div>` + `<script>` embed code into `index.html` where the comment reads `<!-- INSTAGRAM FEED EMBED: paste Behold code here -->`
+To change which reels appear, edit the `data-code` / `data-date` attributes. Reel codes are the
+permalink slugs from `instagram.com/reel/<code>/`. `.reel.loaded` switches the tile from a
+`9 / 14` aspect ratio to a fixed height so the iframe fits.
 
-## CSS notes
+## Inline JS (bottom of `index.html`)
 
-- `.gallery-grid` styles in `styles.css` are currently unused (the static photo grid was replaced by the Instagram embed) — safe to remove if tidying up
-- Responsive breakpoints: 900px (two-column services/contact), 768px (mobile nav), 480px (single-column)
-- `clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)` is used on CTA buttons for a parallelogram bevel effect
+- `toggleMenu()` / `closeMenu()` plus a `document` click listener for the mobile nav
+- A scroll listener toggling `.scrolled` on `#navbar` (condenses the bar, reveals the wordmark)
+- An `IntersectionObserver` that adds `.in` to `.reveal` elements. **`.reveal` elements are `opacity: 0` until observed**, so anything given that class must be in the DOM when the observer runs. Reduced-motion and no-IO fallbacks reveal everything immediately.
+- The reel facade builder described above
+
+## Content sources
+
+Copy is drawn from the live social profiles, not invented:
+- Services, credentials and email come from the Facebook page's Intro block
+- The two testimonials in `#results` are real public Facebook posts (Eileen Ross's recommendation, Simon Taylor's comment)
+- "100% recommended" reflects the Facebook rating (5 reviews)
+
+If you add testimonials or stats, verify them against the profiles first.
+
+## Notes and gotchas
+
+- **Do not put `images/logo.jpg` in the hero.** The artwork already contains "LINLITHGOW" and "STRENGTH COACH", so it stacks a second copy of the name directly above the `<h1>`. The hero uses `images/logo-mark.png` instead: the emblem only, with `alt=""` because the `<h1>` beneath already carries the name.
+- `logo-mark.png` was generated by cropping `logo.jpg` to `(150, 285, 875, 712)`, the horizontal band that holds the barbell and lifter but no lettering, then applying a superellipse alpha falloff plus extra top and bottom fades so the arbitrary crop edges dissolve into the page. It is quantised to 128 colours (63 KB). To regenerate it, redo that crop and feather rather than pulling a new rectangle out of the original, or the lettering creeps back into the corners.
+- The hero's red stage glow is deliberately centred at `50% 54%`, behind the title rather than the emblem. Moving it back up silhouettes the emblem's dark plate as a visible blob.
+- `.coach-photo::before` draws the offset red frame and needs `z-index: 0` with `isolation: isolate` on the parent. A negative `z-index` puts it behind the section background and it disappears.
+- Do not put `clip-path: var(--bevel)` on small bordered boxes: it slices the left and right borders off. That is why `.step-num` uses a plain border.
+- Responsive breakpoints: **980px** (services/reels/steps/stats to two columns, coach stacks), **940px** (mobile hamburger nav), **768px** (services and quotes to one column), **560px** (everything single column).
+- `prefers-reduced-motion` disables the marquee, hero pulse, scroll cue and reveal animations.
