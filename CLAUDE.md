@@ -68,6 +68,17 @@ Copy is drawn from the live social profiles, not invented:
 
 If you add testimonials or stats, verify them against the profiles first.
 
+## Before going live
+
+`index.html` carries `<meta name="robots" content="noindex, nofollow">` so the
+preview deployment stays out of search results. **Remove that tag when the site
+goes live**, or it will never be indexed.
+
+Deliberately there is no `robots.txt` disallow rule. Blocking crawlers there
+would stop them fetching the page at all, which means they would never read the
+`noindex` tag, and the URL could still surface in results from external links.
+The meta tag alone is the reliable way to keep a page out of an index.
+
 ## Notes and gotchas
 
 - **Do not put `images/logo.jpg` in the hero.** The artwork already contains "LINLITHGOW" and "STRENGTH COACH", so it stacks a second copy of the name directly above the `<h1>`. The hero uses `images/logo-mark.png` instead: the emblem only, with `alt=""` because the `<h1>` beneath already carries the name.
